@@ -14,7 +14,7 @@ const pages=[["Dashboard","D","view"],["Raw materials","W","stock"],["Suppliers"
 
 export default function AppShell(){
  useDropdownSearch();
- const {ready,user,logout,can,saving,syncError}=useERP();
+ const {ready,user,logout,can,saving,syncError,connection,pendingSync}=useERP();
  const [page,setPage]=useState("Dashboard"),[modal,setModal]=useState(""),[theme,setTheme]=useState("light"),[ledgerParty,setLedgerParty]=useState(""),[ledgerNature,setLedgerNature]=useState("Customer"),[mobileNavOpen,setMobileNavOpen]=useState(false);
  useEffect(()=>{const saved=localStorage.getItem("apex-erp-theme");if(saved)setTheme(saved)},[]);
  useEffect(()=>{document.documentElement.dataset.theme=theme;localStorage.setItem("apex-erp-theme",theme)},[theme]);
@@ -32,7 +32,7 @@ export default function AppShell(){
   </aside>
   <button className={`mobile-nav-backdrop ${mobileNavOpen?"visible":""}`} type="button" aria-label="Close navigation" onClick={()=>setMobileNavOpen(false)}/>
   <main>
-   <header className="topbar"><div className="topbar-identity"><button className="mobile-nav-toggle" type="button" aria-label="Open navigation" aria-expanded={mobileNavOpen} onClick={()=>setMobileNavOpen(true)}><span/><span/><span/></button><div><p>APEX ENGINEERING · {saving?"SAVING…":syncError?"SYNC ATTENTION":"SYNCED"}</p><b>{page}</b></div></div><div className="topbar-actions">{can("accounts")&&<Button variant="outline" onClick={()=>setModal("payment")}>Receipt / payment</Button>}{can("sales")&&<Button onClick={()=>setModal("sale")}>+ Sales invoice</Button>}</div></header>
+   <header className="topbar"><div className="topbar-identity"><button className="mobile-nav-toggle" type="button" aria-label="Open navigation" aria-expanded={mobileNavOpen} onClick={()=>setMobileNavOpen(true)}><span/><span/><span/></button><div><p>APEX ENGINEERING · <span role="status" aria-live="polite">{connection==="offline"?(pendingSync?"OFFLINE · CHANGES SAVED LOCALLY":"OFFLINE"):saving?"SYNCING…":syncError?"SYNC ATTENTION":pendingSync?"WAITING TO SYNC":connection==="checking"?"CONNECTING…":"SYNCED"}</span></p><b>{page}</b></div></div><div className="topbar-actions">{can("accounts")&&<Button variant="outline" onClick={()=>setModal("payment")}>Receipt / payment</Button>}{can("sales")&&<Button onClick={()=>setModal("sale")}>+ Sales invoice</Button>}</div></header>
    {syncError&&<div className="sync-error">{syncError}</div>}
    <section className="content">{page==="Dashboard"&&<DashboardScreen open={setModal} navigate={navigate}/>} {page==="Customers"&&<PartiesScreen kind="Customer" open={setModal} goLedger={goLedger}/>} {page==="Suppliers"&&<PartiesScreen kind="Supplier" open={setModal} goLedger={goLedger}/>} {page==="Raw materials"&&<RawMaterialsScreen open={setModal}/>} {page==="BOM"&&<BOMScreen open={setModal}/>} {page==="Production"&&<ProductionScreen open={setModal}/>} {page==="Purchases"&&<PurchasesScreen open={setModal}/>} {page==="Items & stock"&&<ItemsStockScreen open={setModal}/>} {page==="Sales & invoices"&&<SalesScreen open={setModal}/>} {page==="Pending orders"&&<PendingOrdersScreen open={setModal}/>} {page==="Cash & bank"&&<CashBankScreen open={setModal}/>} {page==="Ledger"&&<LedgersScreen initialPartyId={ledgerParty} initialNature={ledgerNature} clearInitial={()=>setLedgerParty("")}/>} {page==="Expenses"&&<ExpensesScreen open={setModal}/>} {page==="Reports"&&<ReportsScreen/>} {page==="Settings & backup"&&<SettingsScreen open={setModal}/>}</section>
   </main>
